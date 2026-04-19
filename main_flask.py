@@ -15,9 +15,14 @@ app = Flask(__name__)
 def remove_wifi(name, ssid):
     cursor = connection.cursor()
 
-    cursor.execute("DELETE FROM wifi_entries WHERE name = %s AND ssid = %s;", (name, ssid))
+    if not name or not ssid:
+        return {"status":"wrong fields"}, 400
 
-@app.route("/new-wifi-entry")
+    cursor.execute("DELETE FROM wifi_entries WHERE name = %s AND ssid = %s;", (name, ssid))
+    connection.commit()
+    return {"status":"removed"}, 200
+
+@app.route("/new-wifi-entry", methods=["POST"])
 
 def new_wifi_entry():
     cursor = connection.cursor()
@@ -25,29 +30,39 @@ def new_wifi_entry():
     ssid = request.args.get("ssid")
     password = request.args.get("password")
 
+    if not name or not ssid or not password:
+        return {"status":"wrong fields"}, 400
+
     cursor.execute(
         "INSERT INTO wifi_entries VALUES (%s, %s, %s);",
         (name, ssid, password)
     )
+    connection.commit()
+    return {"status":200}
 
-@app.route("/downvote")
+@app.route("/downvote", methods=["POST"])
 
 def downvote():
     cursor = connection.cursor(dictionary=True)
     name = request.args.get("name")
     ssid = request.args.get("ssid")
 
+    if not name or not ssid:
+        return {"status":"wrong fields"}, 400
+
     downvotes_request = cursor.execute(
         "SELECT downvotes FROM wifi_entries WHERE name = %s AND ssid = %s;",
         (name, ssid)
         )
-    downvotes = downvotes_request[0]
+    downvotes = cursor.fetchone()[0]
 
     if downvotes == 6:
         remove_wifi(name, ssid)
+        return {"status":"removed wifi"}, 200
     else:
-        cursor.execute("UPDATE wifi_entries SET downvotes = %s + 1 WHERE name = %s AND ssid = %s;", (downvotes, name, ssid))
-        
+        cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE name = %s AND ssid = %s;", (name, ssid))
+        connection.commit()
+        return {"status":"updated downvotes"}, 200
 
 
 
