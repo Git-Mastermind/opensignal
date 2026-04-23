@@ -63,6 +63,20 @@ def downvote():
         cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE name = %s AND ssid = %s;", (name, ssid))
         connection.commit()
         return {"status":"updated downvotes"}, 200
+    
+@app.route("/need-ssid", methods=["GET"])
+
+def get_ssid():
+    cursor = connection.cursor(dictionary=True)
+    name = request.args.get("name")
+
+    ssid_request = cursor.execute("SELECT ssid FROM wifi_entries WHERE name = %s;", (name,))
+    print(ssid_request)
+    
+    
+
+if __name__ == "__main__":
+    app.run(debug=True)
 
 
 
