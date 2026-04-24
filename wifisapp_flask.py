@@ -33,12 +33,15 @@ def new_wifi_entry():
     if not name or not ssid or not password:
         return {"status":"wrong fields"}, 400
 
-    cursor.execute(
-        "INSERT INTO wifi_entries VALUES (%s, %s, %s);",
-        (name, ssid, password)
-    )
-    connection.commit()
-    return {"status":200}
+    try:
+        cursor.execute(
+            "INSERT INTO wifi_entries (name, ssid, password, downvotes) VALUES (%s, %s, %s, %s);",
+            (name, ssid, password, 0)
+        )
+        connection.commit()
+        return {"status":200}
+    except mysql.connector.Error:
+        return {"status", "internal database error"}, 503
 
 @app.route("/downvote", methods=["POST"])
 
@@ -75,9 +78,12 @@ def get_ssid():
     name = request.args.get("name")
 
     ssid_request = cursor.execute("SELECT ssid FROM wifi_entries WHERE name = %s;", (name,))
-    if ssid_request is None:
+    row_ssid = cursor.fetchone()
+    if not row_ssid:
         return {"status":"no ssid found"}, 404
-    return {"status":"found ssid"}, 200
+    ssid = row_ssid["ssid"]
+    print(ssid)
+    return {"status", "successfully retreived ssid"}, 200
 
     
     
