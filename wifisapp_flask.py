@@ -61,15 +61,17 @@ def downvote():
     if not row_downvotes:
         return {"status":"wifi does not exist"}, 404
     
-    downvotes = row_downvotes["downvotes"]
+    downvotes = row_downvotes[0]
 
-    if downvotes >= 6:
-        remove_wifi(name, ssid)
-        return {"status":"removed wifi"}, 200
-    else:
-        cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE name = %s AND ssid = %s;", (name, ssid))
-        connection.commit()
-        return {"status":"updated downvotes"}, 200
+    return downvotes
+
+    # if downvotes >= 6:
+    #     remove_wifi(name, ssid)
+    #     return {"status":"removed wifi"}, 200
+    # else:
+    #     cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE name = %s AND ssid = %s;", (name, ssid))
+    #     connection.commit()
+    #     return {"status":"updated downvotes"}, 200
     
 @app.route("/get-ssid", methods=["GET"])
 
