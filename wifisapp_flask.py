@@ -64,14 +64,17 @@ def downvote():
         connection.commit()
         return {"status":"updated downvotes"}, 200
     
-@app.route("/need-ssid", methods=["GET"])
+@app.route("/get-ssid", methods=["GET"])
 
 def get_ssid():
     cursor = connection.cursor(dictionary=True)
     name = request.args.get("name")
 
     ssid_request = cursor.execute("SELECT ssid FROM wifi_entries WHERE name = %s;", (name,))
-    print(ssid_request)
+    if ssid_request is None:
+        return {"status":"no ssid found"}, 404
+    return {"status":"found ssid"}, 200
+
     
     
 
