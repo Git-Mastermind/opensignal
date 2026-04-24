@@ -54,9 +54,13 @@ def downvote():
         "SELECT downvotes FROM wifi_entries WHERE name = %s AND ssid = %s;",
         (name, ssid)
         )
-    downvotes = cursor.fetchone()[0]
+    row_downvotes = cursor.fetchone()
+    if not row_downvotes:
+        return {"status":"wifi does not exist"}, 404
+    
+    downvotes = row_downvotes["downvotes"]
 
-    if downvotes == 6:
+    if downvotes >= 6:
         remove_wifi(name, ssid)
         return {"status":"removed wifi"}, 200
     else:
