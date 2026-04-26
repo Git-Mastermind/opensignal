@@ -41,7 +41,7 @@ def new_wifi_entry():
         connection.commit()
         return {"status":200}
     except mysql.connector.Error:
-        return {"status", "internal database error"}, 503
+        return {"status" : "internal database error"}, 503
 
 @app.route("/downvote", methods=["POST"])
 
@@ -57,21 +57,20 @@ def downvote():
         "SELECT downvotes FROM wifi_entries WHERE name = %s AND ssid = %s;",
         (name, ssid)
         )
-    row_downvotes = cursor.fetchone()
-    if not row_downvotes:
+    downvote_row = cursor.fetchone()
+    if not downvote_row:
         return {"status":"wifi does not exist"}, 404
     
-    downvotes = row_downvotes[0]
+    downvotes = downvote_row["downvotes"]
 
-    return downvotes
 
-    # if downvotes >= 6:
-    #     remove_wifi(name, ssid)
-    #     return {"status":"removed wifi"}, 200
-    # else:
-    #     cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE name = %s AND ssid = %s;", (name, ssid))
-    #     connection.commit()
-    #     return {"status":"updated downvotes"}, 200
+    if downvotes >= 6:
+        remove_wifi(name, ssid)
+        return {"status":"removed wifi"}, 200
+    else:
+        cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE name = %s AND ssid = %s;", (name, ssid))
+        connection.commit()
+        return {"status":"updated downvotes"}, 200
     
 @app.route("/get-ssid", methods=["GET"])
 
@@ -85,7 +84,7 @@ def get_ssid():
         return {"status":"no ssid found"}, 404
     ssid = row_ssid["ssid"]
     print(ssid)
-    return {"status", "successfully retreived ssid"}, 200
+    return {"status":"successfully retreived ssid"}, 200
 
     
     

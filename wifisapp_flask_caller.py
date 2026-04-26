@@ -15,7 +15,6 @@ elif operation_input == "n" or operation_input == "new":
 
 elif operation_input == "help" or operation_input == "h":
     wifi_name = input("Name of wifi: ")
-    
     get_ssid_request = requests.get(f"http://127.0.0.1:5000/get-ssid?name={wifi_name}")
     
 
