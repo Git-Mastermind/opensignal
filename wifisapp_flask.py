@@ -39,7 +39,7 @@ def new_wifi_entry():
             (name, ssid, password, 0)
         )
         connection.commit()
-        return {"status":200}
+        return {"status":"created"}, 201
     except mysql.connector.Error:
         return {"status" : "internal database error"}, 503
 
@@ -60,6 +60,8 @@ def downvote():
     downvote_row = cursor.fetchone()
     if not downvote_row:
         return {"status":"wifi does not exist"}, 404
+    
+    print(downvote_row)
     
     downvotes = downvote_row["downvotes"]
 
