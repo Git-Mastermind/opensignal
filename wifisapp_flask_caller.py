@@ -15,9 +15,12 @@ elif operation_input == "n" or operation_input == "new":
 
 elif operation_input == "help" or operation_input == "h":
     wifi_name = input("Name of wifi: ")
-    get_ssid_request = requests.get(f"http://127.0.0.1:5000/get-ssid?name={wifi_name}")
+    get_ssid_request = requests.get(f"http://127.0.0.1:5000/get-ssid?name={wifi_name}").json()
+    print(get_ssid_request["status"])
     
 
 elif operation_input == "d"or operation_input == "downvote":
     wifi_name = input("Name of wifi: ")
     wifi_ssid = input("SSID: ")
+    remove_downvotes = requests.get(f"http://127.0.0.1:5000/get-ssid?name={wifi_name}&ssid={wifi_ssid}")
+    print(remove_downvotes.status_code)

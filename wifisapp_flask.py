@@ -1,4 +1,4 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify
 import mysql.connector
 import requests
 
@@ -53,16 +53,8 @@ def downvote():
     if not name or not ssid:
         return {"status":"wrong fields"}, 400
 
-    downvotes_request = cursor.execute(
-        "SELECT downvotes FROM wifi_entries WHERE name = %s AND ssid = %s;",
-        (name, ssid)
-        )
+    cursor.execute("SELECT downvotes FROM wifi_entries WHERE name = %s AND ssid = %s;", (name, ssid))
     downvote_row = cursor.fetchone()
-    if not downvote_row:
-        return {"status":"wifi does not exist"}, 404
-    
-    print(downvote_row)
-    
     downvotes = downvote_row["downvotes"]
 
 
@@ -80,13 +72,15 @@ def get_ssid():
     cursor = connection.cursor(dictionary=True)
     name = request.args.get("name")
 
-    ssid_request = cursor.execute("SELECT ssid FROM wifi_entries WHERE name = %s;", (name,))
+    cursor.execute("SELECT ssid FROM wifi_entries WHERE name = %s;", (name,))
     row_ssid = cursor.fetchone()
     if not row_ssid:
         return {"status":"no ssid found"}, 404
     ssid = row_ssid["ssid"]
-    print(ssid)
-    return {"status":"successfully retreived ssid"}, 200
+    
+    return {
+        "status" : ssid
+    }
 
     
     
