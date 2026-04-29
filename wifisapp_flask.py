@@ -60,10 +60,12 @@ def downvote():
 
     if downvotes >= 6:
         remove_wifi(name, ssid)
+        print(cursor.rowcount)
         return {"status":"removed wifi"}, 200
     else:
         cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE name = %s AND ssid = %s;", (name, ssid))
         connection.commit()
+        print(cursor.rowcount)
         return {"status":"updated downvotes"}, 200
     
 @app.route("/get-ssid", methods=["GET"])

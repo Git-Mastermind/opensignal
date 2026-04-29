@@ -22,5 +22,5 @@ elif operation_input == "help" or operation_input == "h":
 elif operation_input == "d"or operation_input == "downvote":
     wifi_name = input("Name of wifi: ")
     wifi_ssid = input("SSID: ")
-    remove_downvotes = requests.get(f"http://127.0.0.1:5000/get-ssid?name={wifi_name}&ssid={wifi_ssid}")
+    remove_downvotes = requests.post(f"http://127.0.0.1:5000/downvote?name={wifi_name}&ssid={wifi_ssid}")
     print(remove_downvotes.status_code)
