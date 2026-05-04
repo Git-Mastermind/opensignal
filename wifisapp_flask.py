@@ -2,13 +2,14 @@ from flask import Flask, request, jsonify
 import mysql.connector
 import requests
 
-connection = mysql.connector.connect(
-        host="localhost",
-        user="eshanjha",
-        password="ILovebooks!@#123",
-        database="wifi_db",
-        port=3306
-    )
+def connect_database():
+     return mysql.connector.connect(
+            host="localhost",
+            user="eshanjha",
+            password="ILovebooks!@#123",
+            database="wifi_db",
+            port=3306
+        )
 
 app = Flask(__name__)
 
