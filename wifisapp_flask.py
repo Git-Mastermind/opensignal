@@ -14,6 +14,7 @@ def connect_database():
 app = Flask(__name__)
 
 def remove_wifi(name, ssid):
+    connection = connect_database()
     cursor = connection.cursor()
 
     if not name or not ssid:
@@ -23,9 +24,23 @@ def remove_wifi(name, ssid):
     connection.commit()
     return {"status":"removed"}, 200
 
+@app.route("/get-all-wifis", methods=["GET"])
+
+def get_all_wifis():
+    connection = connect_database()
+    cursor = connection.cursor(dictionary=True)
+    
+
+    wifis_data_dict = cursor.execute("SELECT name, ssid, password, downvotes FROM wifi_entries")
+    names = wifis_data_dict["name"]
+    ssids = wifis_data_dict["ssid"]
+    downvotes = wifis_data_dict["downvotes"]
+    return names, ssids, downvotes
+
 @app.route("/new-wifi-entry", methods=["POST"])
 
 def new_wifi_entry():
+    connection = connect_database()
     cursor = connection.cursor()
     name = request.args.get("name")
     ssid = request.args.get("ssid")
@@ -47,6 +62,7 @@ def new_wifi_entry():
 @app.route("/downvote", methods=["POST"])
 
 def downvote():
+    connection = connect_database()
     cursor = connection.cursor(dictionary=True)
     name = request.args.get("name")
     ssid = request.args.get("ssid")
@@ -72,6 +88,7 @@ def downvote():
 @app.route("/get-ssid", methods=["GET"])
 
 def get_ssid():
+    connection = connect_database()
     cursor = connection.cursor(dictionary=True)
     name = request.args.get("name")
 
