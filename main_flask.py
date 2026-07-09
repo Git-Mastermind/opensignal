@@ -33,7 +33,8 @@ def new_wifi_entry():
 def get_wifis():
     cursor = conn.cursor(DictCursor)
 
-    wifis_response = cursor.fetchall("SELECT * FROM wifi_entries;")
+    cursor.execute("SELECT * FROM wifi_entries;")
+    wifis_response = cursor.fetchall()
     return jsonify(wifis_response), 200
 
 
