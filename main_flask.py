@@ -37,6 +37,18 @@ def get_wifis():
     wifis_response = cursor.fetchall()
     return jsonify(wifis_response), 200
 
+@app.route("/downvote", methods=["POST"])
+
+def downvote():
+    cursor = conn.cursor()
+    name = request.args.get("name")
+    id = request.args.get("id")
+
+    cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE name = %s AND id = %s;", (name, id))
+
+    return {"status":"updated downvotes"}, 200
+    
+
 
 if __name__ == "__main__":
     app.run(debug=True)
