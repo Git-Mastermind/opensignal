@@ -45,6 +45,7 @@ def downvote():
     id = request.args.get("id")
 
     cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE name = %s AND id = %s;", (name, id))
+    conn.commit()
 
     return {"status":"updated downvotes"}, 200
     
