@@ -21,6 +21,17 @@ def new_wifi_entry():
     password = request.args.get("password")
 
     cursor.execute("INSERT INTO wifi_entries (name, password, downvotes) VALUES (%s, %s, %s);", (name, password, 0))
+    conn.commit()
+
+    return {"status":"created"}, 201
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+@app.route("/get-wifis", methods=["GET"])
+
+def get_wifis():
+    cursor = conn.cursor(dictionary=True)
+
+    dictionary_response = cursor.execute("SELECT * FROM wifi_entries;")
+    return dictionary_response
