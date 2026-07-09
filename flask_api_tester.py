@@ -15,10 +15,9 @@ while True:
         response = requests.get(get_all_wifis_url)
         print(response)
     elif operation == "d":
-        name = input("Name: ")
         id = input("Id: ")
 
-        downvote_url = f"http://127.0.0.1:5000/downvote?name={name}&id={id}"
+        downvote_url = f"http://127.0.0.1:5000/downvote?id={id}"
         response = requests.post(downvote_url)
         print(response)
    
