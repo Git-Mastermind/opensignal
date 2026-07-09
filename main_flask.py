@@ -1,8 +1,9 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify
 import mysql.connector
 import requests
 from user_credentials import HOST, USER, PASSWORD, DATABASE
 import pymysql
+from pymysql.cursors import DictCursor
 
 conn = pymysql.connect(
     host=HOST,
@@ -25,13 +26,16 @@ def new_wifi_entry():
 
     return {"status":"created"}, 201
 
-if __name__ == "__main__":
-    app.run(debug=True)
+
 
 @app.route("/get-wifis", methods=["GET"])
 
 def get_wifis():
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(DictCursor)
 
-    dictionary_response = cursor.execute("SELECT * FROM wifi_entries;")
-    return dictionary_response
+    wifis_response = cursor.fetchall("SELECT * FROM wifi_entries;")
+    return jsonify(wifis_response), 200
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
