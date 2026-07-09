@@ -66,7 +66,8 @@ def search():
     cursor = conn.cursor(DictCursor)
     name = request.args.get("name")
 
-    wifi_response = cursor.execute("SELECT * FROM wifi_entries WHERE name = %s;", (name))
+    cursor.execute("SELECT * FROM wifi_entries WHERE name = %s;", (name))
+    wifi_response = cursor.fetchall()
     if not wifi_response:
         return {"status":"no wifis available"}, 400
     return wifi_response, 200
