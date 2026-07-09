@@ -23,6 +23,7 @@ def new_wifi_entry():
 
     cursor.execute("INSERT INTO wifi_entries (name, password, downvotes) VALUES (%s, %s, %s);", (name, password, 0))
     conn.commit()
+    cursor.close()
 
     return {"status":"created"}, 201
 
@@ -35,20 +36,30 @@ def get_wifis():
 
     cursor.execute("SELECT * FROM wifi_entries;")
     wifis_response = cursor.fetchall()
+    cursor.close()
     return jsonify(wifis_response), 200
 
 @app.route("/downvote", methods=["POST"])
 
 def downvote():
-    cursor = conn.cursor()
+    cursor = conn.cursor(DictCursor)
     name = request.args.get("name")
     id = request.args.get("id")
 
+    wifi = cursor.execute("SELECT downvotes FROM wifi_entries WHERE name = %s AND id = %s;", (name, id))
+    if not wifi:
+        return {"status":"invalid name or id"}, 400
+    downvotes = cursor.fetchall()[0]["downvotes"]
+    if downvotes >= 5:
+        cursor.execute("DELETE FROM wifi_entries WHERE name = %s AND id = %s;", (name, id))
+        conn.commit()
+        return {"status":"wifi deleted downvotes high"}, 200
+     
     cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE name = %s AND id = %s;", (name, id))
     conn.commit()
+    cursor.close()
 
     return {"status":"updated downvotes"}, 200
-    
 
 
 if __name__ == "__main__":
