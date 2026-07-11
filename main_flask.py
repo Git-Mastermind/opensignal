@@ -1,16 +1,37 @@
 from flask import Flask, request, jsonify
 import mysql.connector
 import requests
-from user_credentials import HOST, USER, PASSWORD, DATABASE
 import pymysql
 from pymysql.cursors import DictCursor
+import os
+
+try:
+    HOST = os.environ.get("HOST")
+    USER = os.environ.get("USER")
+    PASSWORD = os.environ.get("PASSWORD")
+    DATABASE = os.environ.get("DATABASE")
+    PORT = int(os.environ.get("PORT", 3306))
+except:
+    from user_credentials import HOST, USER, PASSWORD, DATABASE, PORT
 
 conn = pymysql.connect(
     host=HOST,
     user=USER,
     password=PASSWORD,
-    database=DATABASE
+    database=DATABASE,
+    port=PORT
 )
+# Run this once to build the table on your new cloud database
+with conn.cursor() as setup_cursor:
+    setup_cursor.execute("""
+    CREATE TABLE IF NOT EXISTS wifi_entries (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(255),
+        password VARCHAR(255),
+        downvotes INT DEFAULT 0
+    );
+    """)
+    conn.commit()
 
 app = Flask(__name__)
 
@@ -52,7 +73,7 @@ def downvote():
     if downvotes >= 5:
         cursor.execute("DELETE FROM wifi_entries WHERE id = %s;", (id))
         conn.commit()
-        return {"status":"wifi deleted downvotes high"}, 200
+        return {"status":"wifi deleted"}, 204
      
     cursor.execute("UPDATE wifi_entries SET downvotes = downvotes + 1 WHERE id = %s;", (id))
     conn.commit()
@@ -72,7 +93,18 @@ def search():
         return {"status":"no wifis available"}, 400
     return wifi_response, 200
 
+@app.route("/is-in", methods=["GET"])
 
+def is_in():
+    cursor = conn.cursor(DictCursor)
+    name = request.args.get("name")
+
+    cursor.execute("SELECT id FROM wifi_entries WHERE name = %s;", (name))
+    returned_id = cursor.fetchall()
+    if not returned_id:
+        return {"status":"wifi passed is invalid"}, 400
+    else:
+        return {"status":"wifi passed is valid"}, 200
 
 
 if __name__ == "__main__":
