@@ -1,3 +1,5 @@
-fastapi
-uvicorn
-mysql-connector-python       
+flask
+mysql-connector-python
+requests
+pymysql
+gunicorn
