@@ -1,5 +1,8 @@
-HOST = "mysql-wifi-entries-eshanjha-wifis.k.aivencloud.com"
-USER = "avnadmin"
-PASSWORD = "AVNS_cgpq1uDobguigMgaB86"
-DATABASE = "defaultdb"
-PORT = 18654
+HOST = "localhost"
+USER = "root"
+PASSWORD = "welcome123"
+DATABASE = "wifi_db"
+SECRET_KEY="awAjuIfeHa6PHiPm875iBHO_AwlSx3I6YYE665x_8Ps"
+
+
+ 

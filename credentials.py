@@ -1,0 +1,4 @@
+DB_HOST = "localhost"
+DB_USER = "root"
+DB_PASSWORD = "welcome123"
+DB_NAME = "wifi_db"
